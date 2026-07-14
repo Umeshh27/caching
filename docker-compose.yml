@@ -1,0 +1,24 @@
+version: '3.8'
+
+services:
+  redis:
+    image: redis:alpine
+    container_name: caching-redis
+    ports:
+      - "6379:6379"
+    restart: always
+
+  app:
+    build: .
+    container_name: caching-app
+    ports:
+      - "8080:8080"
+    environment:
+      - REDIS_URL=redis://redis:6379/0
+      - L1_CAPACITY=100
+      - L2_TTL=30
+      - LOCK_TTL_MS=5000
+      - LOCK_RETRY_INTERVAL_MS=100
+    depends_on:
+      - redis
+    restart: always
